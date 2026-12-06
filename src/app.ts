@@ -1,4 +1,5 @@
 import express, { type Express } from "express";
+import { resolve } from "node:path";
 
 import type { DB } from "./db/schema.js";
 import { rateLimit, type RateLimitOptions } from "./middleware/rateLimit.js";
@@ -28,6 +29,8 @@ export function createApp(db: DB, options: AppOptions = {}): Express {
   v1.use(rateLimit(db, options.rateLimit));
   v1.use("/links", linksRouter(db, options.idempotency));
   app.use("/v1", v1);
+
+  app.use(express.static(resolve(process.cwd(), "public")));
 
   // The bare short-link redirect is unversioned and public.
   app.use(redirectRouter(db));

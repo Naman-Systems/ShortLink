@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#edf4ef" />
+    <title>ShortLink</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        color: #18322c;
+        background: #edf4ef;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --ink: #18322c;
+        --muted: #62746d;
+        --green: #17684f;
+        --green-dark: #10513e;
+        --lime: #d7ed78;
+        --paper: #fffefa;
+        --line: #cbd9d1;
+        --error: #a33a32;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background-color: #edf4ef;
+        background-image: radial-gradient(#cbd9d1 0.7px, transparent 0.7px);
+        background-size: 18px 18px;
+      }
+
+      .page {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        width: min(100% - 48px, 1040px);
+        min-height: 100vh;
+        margin: 0 auto;
+      }
+
+      .topbar,
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 76px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 750;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border-radius: 6px;
+        background: var(--green);
+        color: white;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .top-note,
+      .footer {
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .workspace {
+        display: grid;
+        align-content: center;
+        width: min(100%, 720px);
+        margin: 0 auto;
+        padding: 88px 0 104px;
+      }
+
+      .eyebrow {
+        margin: 0 0 18px;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 58px;
+        font-weight: 400;
+        line-height: 1.05;
+      }
+
+      .form-area {
+        margin-top: 46px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 10px;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 10px;
+      }
+
+      input {
+        flex: 1;
+        width: 0;
+        min-width: 0;
+        height: 58px;
+        padding: 0 17px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        outline: none;
+        background: var(--paper);
+        color: var(--ink);
+        font: inherit;
+        font-size: 15px;
+        transition: border-color 140ms ease, box-shadow 140ms ease;
+      }
+
+      input::placeholder {
+        color: #8b9993;
+      }
+
+      input:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgb(23 104 79 / 13%);
+      }
+
+      button {
+        min-height: 58px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 6px;
+        background: var(--green);
+        color: white;
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        transition: background-color 140ms ease, transform 140ms ease;
+      }
+
+      button:hover:not(:disabled) {
+        background: var(--green-dark);
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #9db84a;
+        outline-offset: 3px;
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.7;
+      }
+
+      .message {
+        min-height: 22px;
+        margin: 10px 0 0;
+        color: var(--error);
+        font-size: 13px;
+      }
+
+      .result {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-top: 22px;
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--green);
+        border-radius: 6px;
+        background: var(--paper);
+        animation: appear 180ms ease-out;
+      }
+
+      .result[hidden] {
+        display: none;
+      }
+
+      .result-label {
+        margin: 0 0 6px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .result-link {
+        overflow-wrap: anywhere;
+        color: var(--green-dark);
+        font-size: 16px;
+        font-weight: 700;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+      }
+
+      .copy-button {
+        flex: 0 0 auto;
+        min-height: 42px;
+        padding: 0 15px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+      }
+
+      .copy-button:hover:not(:disabled) {
+        background: #e8f0ea;
+        color: var(--ink);
+      }
+
+      .footer {
+        min-height: 58px;
+        border-top: 1px solid var(--line);
+        border-bottom: 0;
+        letter-spacing: 0.04em;
+        text-transform: none;
+      }
+
+      .footer span:last-child {
+        color: var(--green);
+        font-weight: 700;
+      }
+
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 600px) {
+        .page {
+          width: min(100% - 32px, 1040px);
+        }
+
+        .topbar {
+          min-height: 64px;
+        }
+
+        .top-note {
+          font-size: 10px;
+        }
+
+        .workspace {
+          padding: 72px 0 88px;
+        }
+
+        h1 {
+          font-size: 44px;
+        }
+
+        .form-area {
+          margin-top: 36px;
+        }
+
+        .input-row {
+          flex-direction: column;
+        }
+
+        input,
+        .input-row button {
+          width: 100%;
+        }
+
+        .result {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 16px;
+        }
+
+        .copy-button {
+          width: 100%;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="ShortLink home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>ShortLink</span>
+        </a>
+        <span class="top-note">Link tool / 01</span>
+      </header>
+
+      <main class="workspace">
+        <p class="eyebrow">A small tool for long URLs</p>
+        <h1>Make it<br />ShortLink.</h1>
+
+        <form class="form-area" id="shorten-form">
+          <label for="long-url">Long URL</label>
+          <div class="input-row">
+            <input
+              id="long-url"
+              name="url"
+              type="url"
+              placeholder="https://example.com/your/long/link"
+              autocomplete="url"
+              required
+            />
+            <button id="submit-button" type="submit">Get ShortLink</button>
+          </div>
+          <p class="message" id="message" role="status" aria-live="polite"></p>
+        </form>
+
+        <section class="result" id="result" aria-label="Short link result" hidden>
+          <div>
+            <p class="result-label">Your ShortLink</p>
+            <a class="result-link" id="short-link" href="#" target="_blank" rel="noopener"></a>
+          </div>
+          <button class="copy-button" id="copy-button" type="button">Copy link</button>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>ShortLink</span>
+        <span>Ready when you are.</span>
+      </footer>
+    </div>
+
+    <script>
+      const form = document.querySelector("#shorten-form");
+      const urlInput = document.querySelector("#long-url");
+      const submitButton = document.querySelector("#submit-button");
+      const message = document.querySelector("#message");
+      const result = document.querySelector("#result");
+      const shortLink = document.querySelector("#short-link");
+      const copyButton = document.querySelector("#copy-button");
+      let generatedUrl = "";
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.textContent = "";
+        result.hidden = true;
+        submitButton.disabled = true;
+        submitButton.textContent = "Creating...";
+
+        try {
+          const response = await fetch("/v1/links", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Idempotency-Key": crypto.randomUUID(),
+            },
+            body: JSON.stringify({ url: urlInput.value.trim() }),
+          });
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Could not create a short link.");
+          }
+
+          generatedUrl = data.shortUrl;
+          shortLink.href = generatedUrl;
+          shortLink.textContent = generatedUrl;
+          copyButton.textContent = "Copy link";
+          result.hidden = false;
+        } catch (error) {
+          message.textContent = error.message || "Something went wrong. Please try again.";
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = "Get ShortLink";
+        }
+      });
+
+      copyButton.addEventListener("click", async () => {
+        if (!generatedUrl) return;
+
+        try {
+          await navigator.clipboard.writeText(generatedUrl);
+        } catch {
+          const temporaryInput = document.createElement("textarea");
+          temporaryInput.value = generatedUrl;
+          temporaryInput.setAttribute("readonly", "");
+          temporaryInput.style.position = "fixed";
+          temporaryInput.style.opacity = "0";
+          document.body.append(temporaryInput);
+          temporaryInput.select();
+          document.execCommand("copy");
+          temporaryInput.remove();
+        }
+
+        copyButton.textContent = "Copied";
+      });
+    </script>
+  </body>
+</html>

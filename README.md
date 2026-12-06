@@ -1,6 +1,6 @@
 # ShortLink
 
-> A small URL shortener REST API, built to get the API plumbing right: cursor pagination, idempotency keys, per-client rate limiting, and versioned endpoints.
+> A small URL shortener with a browser interface and REST API, built to get the API plumbing right: cursor pagination, idempotency keys, per-client rate limiting, and versioned endpoints.
 
 ![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
@@ -15,6 +15,7 @@ Shortening a URL is the boring part. The point of this project is everything aro
 - [Highlights](#highlights)
 - [Architecture](#architecture)
 - [Quickstart](#quickstart)
+- [Web interface](#web-interface)
 - [API reference](#api-reference)
 - [Cursor-based pagination](#cursor-based-pagination)
 - [Idempotency keys](#idempotency-keys)
@@ -34,6 +35,8 @@ Shortening a URL is the boring part. The point of this project is everything aro
 | **Idempotency keys** | Retried `POST`s replay the original response | A flaky network can't create two links |
 | **Rate limiting** | Per-client token bucket with standard headers | Fair usage, and a clear `429`, never a silent drop |
 | **Versioning** | Everything programmatic lives under `/v1` | A `/v2` can ship without breaking existing clients |
+
+![alt text](image.png)
 
 ## Architecture
 
@@ -61,6 +64,8 @@ You need **Node.js 20+**.
 npm install
 npm start          # listens on http://localhost:3000
 ```
+
+Open **http://localhost:3000** in your browser to use the ShortLink form. If port `3000` is already in use, start the app on another port, for example `PORT=3001 npm start`, and open that port instead.
 
 By default it writes to a `shortlink.db` SQLite file in the project root. See [Configuration](#configuration) to change that.
 
@@ -99,10 +104,15 @@ curl http://localhost:3000/v1/links/Lm3sN0c
 curl -X DELETE http://localhost:3000/v1/links/Lm3sN0c   # 204 No Content
 ```
 
+## Web interface
+
+The home page (`GET /`) provides a simple form for creating short links without using `curl`. Enter a valid `http` or `https` URL and select **Get ShortLink**. The generated link appears below the form, where it can be opened or copied. The page sends requests to `POST /v1/links`, so it uses the same validation, rate limiting, and idempotency behavior as other API clients.
+
 ## API reference
 
 | Method | Path | Description |
 |---|---|---|
+| `GET` | `/` | Browser-based form for creating short links. |
 | `POST` | `/v1/links` | Create a short link. Requires `Idempotency-Key`. |
 | `GET` | `/v1/links/:code` | Get one link's details. |
 | `GET` | `/v1/links` | List links, cursor-paginated (`?cursor=&limit=`). |
@@ -238,6 +248,8 @@ Other tunables (rate-limit capacity and refill, idempotency TTL, short-code leng
 ## Project layout
 
 ```
+public/
+└── index.html              browser UI for creating and copying short links
 src/
 ├── routes/
 │   ├── v1/links.ts          create / get / list / delete

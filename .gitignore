@@ -6,7 +6,7 @@ dist/
 *.db
 *.db-shm
 *.db-wal
-
+shortlink.db*
 # local editor/tooling settings, not part of the project
 .claude/
 
